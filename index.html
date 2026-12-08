@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScoutAgent — Solana Pool Due Diligence</title>
+<meta name="description" content="ScoutAgent is a browser-based due-diligence agent for Solana liquidity pools. It investigates a pool step by step and files a graded verdict report. Market data by CoinGecko.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23e8a33d'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='13' font-weight='bold' text-anchor='middle' fill='%2314100a'%3ESA%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">SA</span>
+      <div class="brand-text">
+        <h1>ScoutAgent</h1>
+        <p class="tagline">Field due-diligence for Solana pools — every claim traced to evidence.</p>
+      </div>
+    </div>
+    <div class="masthead-side">
+      <span class="attribution">Data by CoinGecko</span>
+      <button id="settingsBtn" class="btn btn-ghost" type="button">⚙ Settings</button>
+    </div>
+  </div>
+</header>
+
+<div id="noticeBar" class="notice" hidden></div>
+
+<main class="layout">
+
+  <aside class="panel case-panel">
+    <h2 class="panel-title"><span class="panel-kicker">Case setup</span>Open an investigation</h2>
+
+    <div class="field">
+      <span class="field-label" id="modeLabel">Evidence source</span>
+      <div class="mode-toggle" role="radiogroup" aria-labelledby="modeLabel">
+        <button id="modeSnapshot" class="mode-opt" type="button" role="radio" aria-checked="true">Snapshot</button>
+        <button id="modeLive" class="mode-opt" type="button" role="radio" aria-checked="false">Live</button>
+      </div>
+      <p class="field-hint" id="modeHint">Snapshot mode replays a captured case file — no key, no network needed.</p>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="poolSelect">Pool under investigation</label>
+      <select id="poolSelect" class="select"></select>
+      <p class="field-hint" id="snapshotMeta">Loading case file…</p>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="addressInput">…or paste any Solana pool address</label>
+      <div class="address-row">
+        <input id="addressInput" class="input mono" type="text" spellcheck="false"
+               placeholder="Pool address (base58)…" autocomplete="off">
+        <button id="useAddressBtn" class="btn btn-small" type="button">Use</button>
+      </div>
+      <p class="field-hint">Pasted addresses are investigated live; in snapshot mode they must exist in the case file.</p>
+    </div>
+
+    <button id="runBtn" class="btn btn-run" type="button">▶ Run investigation</button>
+    <p id="statusLine" class="status-line" role="status">Ready.</p>
+
+    <div class="case-notes">
+      <h3>How to read the file</h3>
+      <ul>
+        <li>The <strong>trace</strong> shows each check as the agent runs it.</li>
+        <li>The <strong>verdict report</strong> grades the pool A–F with the evidence behind every point.</li>
+        <li>Scores and ratios are computed by ScoutAgent from raw market data — they are not CoinGecko fields.</li>
+      </ul>
+    </div>
+  </aside>
+
+  <section class="main-column">
+    <div class="panel trace-panel">
+      <h2 class="panel-title"><span class="panel-kicker">Live trace</span>Agent investigation log</h2>
+      <ol id="trace" class="trace"></ol>
+      <p id="traceEmpty" class="empty-note">No investigation yet. Pick a pool and press “Run investigation”.</p>
+    </div>
+
+    <div class="panel chart-panel">
+      <h2 class="panel-title"><span class="panel-kicker">Exhibit A</span><span id="chartTitle">Price chart</span></h2>
+      <canvas id="priceChart" height="260"></canvas>
+    </div>
+
+    <div id="verdict" class="panel verdict-panel" hidden></div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <p>ScoutAgent files opinions, not financial advice. Raw market data by CoinGecko;
+     every score, ratio and verdict is computed by ScoutAgent — not a CoinGecko field.</p>
+</footer>
+
+<div id="settingsModal" class="modal-backdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-head">
+      <h2 id="settingsTitle">CoinGecko API settings</h2>
+      <button id="settingsClose" class="btn btn-ghost btn-small" type="button" aria-label="Close settings">✕</button>
+    </div>
+
+    <p class="modal-note">Your key is stored <strong>only in this browser's localStorage</strong> and is sent
+       directly to CoinGecko from your browser. It is never written into this app's files or sent anywhere else.
+       Snapshot mode never needs a key.</p>
+
+    <div class="field">
+      <label class="field-label" for="flavourSelect">Key type</label>
+      <select id="flavourSelect" class="select">
+        <option value="demo">Demo key (api.coingecko.com)</option>
+        <option value="pro">Pro key (pro-api.coingecko.com)</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="apiKeyInput">API key</label>
+      <input id="apiKeyInput" class="input mono" type="password" spellcheck="false"
+             placeholder="CG-…" autocomplete="off">
+    </div>
+
+    <p id="pingResult" class="field-hint" role="status"></p>
+
+    <div class="modal-actions">
+      <button id="pingBtn" class="btn btn-small" type="button">Test connection</button>
+      <span class="spacer"></span>
+      <button id="clearKeyBtn" class="btn btn-small btn-danger" type="button">Clear key</button>
+      <button id="saveKeyBtn" class="btn btn-small btn-primary" type="button">Save</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/store.js"></script>
+<script src="js/api.js"></script>
+<script src="js/datasource.js"></script>
+<script src="js/chart.js"></script>
+<script src="js/scoring.js"></script>
+<script src="js/agent.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

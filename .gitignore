@@ -1,0 +1,18 @@
+# Secrets — the CoinGecko key belongs in browser localStorage only,
+# never in this repo. Keep env/key material out of version control.
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+credentials*
+*secret*
+
+# Local tooling / scratch
+node_modules/
+__pycache__/
+tools/video/work/
+tools/video/audio/
+tools/video/shots/
+*.log
+.DS_Store
